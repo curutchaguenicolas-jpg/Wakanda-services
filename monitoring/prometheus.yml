@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Service Registry
+  - job_name: 'service-registry'
+    static_configs:
+      - targets: ['service-registry:8000']
+    metrics_path: '/metrics'
+
+  # API Gateway
+  - job_name: 'gateway-api'
+    static_configs:
+      - targets: ['gateway-api:8080']
+    metrics_path: '/metrics'
+
+  # Microservicios
+  - job_name: 'gestion-trafico'
+    static_configs:
+      - targets: ['gestion-trafico:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'gestion-energia'
+    static_configs:
+      - targets: ['gestion-energia:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'gestion-agua'
+    static_configs:
+      - targets: ['gestion-agua:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'gestion-residuos'
+    static_configs:
+      - targets: ['gestion-residuos:8000']
+    metrics_path: '/metrics'
+
+  - job_name: 'seguridad-vigilancia'
+    static_configs:
+      - targets: ['seguridad-vigilancia:8000']
+    metrics_path: '/metrics'
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

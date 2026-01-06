@@ -1,0 +1,154 @@
+version: '3.8'
+
+services:
+  service-registry:
+    build:
+      context: ./service_registry
+    container_name: wakanda-registry
+    ports:
+      - "8000:8000"
+    networks:
+      - wakanda-network
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.51
+    container_name: wakanda-jaeger
+    ports:
+    - "5775:5775/udp"
+    - "6831:6831/udp"  # ← Este es el importante para Thrift
+    - "6832:6832/udp"
+    - "5778:5778"
+    - "16686:16686"    # ← UI de Jaeger
+    - "14268:14268"
+    - "14250:14250"
+    - "9411:9411"
+    networks:
+      - wakanda-network
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: wakanda-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - wakanda-network
+
+  grafana:
+    image: grafana/grafana:10.2.2
+    container_name: wakanda-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+    ports:
+      - "3000:3000"
+    networks:
+      - wakanda-network
+
+  gestion-trafico:
+    build:
+      context: .
+      dockerfile: gestion_trafico/Dockerfile
+    container_name: wakanda-trafico
+    environment:
+      - SERVICE_HOST=gestion-trafico
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8001:8000"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+  gestion-energia:
+    build:
+      context: .
+      dockerfile: gestion_energia/Dockerfile
+    container_name: wakanda-energia
+    environment:
+      - SERVICE_HOST=gestion-energia
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8002:8000"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+  gestion-agua:
+    build:
+      context: .
+      dockerfile: gestion_agua/Dockerfile
+    container_name: wakanda-agua
+    environment:
+      - SERVICE_HOST=gestion-agua
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8003:8000"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+  gestion-residuos:
+    build:
+      context: .
+      dockerfile: gestion_residuos/Dockerfile
+    container_name: wakanda-residuos
+    environment:
+      - SERVICE_HOST=gestion-residuos
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8004:8000"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+  seguridad-vigilancia:
+    build:
+      context: .
+      dockerfile: seguridad_vigilancia/Dockerfile
+    container_name: wakanda-seguridad
+    environment:
+      - SERVICE_HOST=seguridad-vigilancia
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8005:8000"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+  gateway-api:
+    build:
+      context: .
+      dockerfile: gateway_api/Dockerfile
+    container_name: wakanda-gateway
+    environment:
+      - SERVICE_HOST=gateway-api
+      - REGISTRY_URL=http://service-registry:8000
+      - JAEGER_HOST=jaeger
+    ports:
+      - "8080:8080"
+    networks:
+      - wakanda-network
+    depends_on:
+      - service-registry
+      - jaeger
+
+networks:
+  wakanda-network:
+    driver: bridge
